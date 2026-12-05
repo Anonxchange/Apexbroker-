@@ -1,0 +1,6 @@
+{
+  "name": "Cairn Clearing & Markets",
+  "description": "Institutional multi-asset clearing, market research, and global futures desks.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
