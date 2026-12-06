@@ -32,18 +32,27 @@ export function normalizeRoute(pathname: string): AppRoute {
   return '/';
 }
 
+export function normalizeHash(rawHash: string): string {
+  const cleaned = rawHash.trim();
+  if (!cleaned) return '';
+  const withPrefix = cleaned.startsWith('#') ? cleaned : `#${cleaned}`;
+  return /^#[A-Za-z0-9_-]+$/.test(withPrefix) ? withPrefix : '';
+}
+
 const RouterContext = createContext<RouterContextValue | null>(null);
 
 export function RouterProvider({ children }: { children: React.ReactNode }) {
   const [currentPath, setCurrentPath] = useState<AppRoute>(() =>
     normalizeRoute(window.location.pathname)
   );
-  const [pendingHash, setPendingHash] = useState<string>(() => window.location.hash || '');
+  const [pendingHash, setPendingHash] = useState<string>(() =>
+    normalizeHash(window.location.hash || '')
+  );
 
   useEffect(() => {
     const handlePopState = () => {
       setCurrentPath(normalizeRoute(window.location.pathname));
-      setPendingHash(window.location.hash || '');
+      setPendingHash(normalizeHash(window.location.hash || ''));
     };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
@@ -56,24 +65,25 @@ export function RouterProvider({ children }: { children: React.ReactNode }) {
   const navigate = useCallback(
     (path: AppRoute, hash = '') => {
       const target = normalizeRoute(path);
-      const nextUrl = `${target}${hash}`;
+      const safeHash = normalizeHash(hash);
+      const nextUrl = `${target}${safeHash}`;
 
       if (`${window.location.pathname}${window.location.hash}` !== nextUrl) {
         window.history.pushState({}, '', nextUrl);
       }
 
       if (target === currentPath) {
-        if (hash) {
-          window.__APEX_SCROLL_TO_HASH__?.(hash);
+        if (safeHash) {
+          window.__APEX_SCROLL_TO_HASH__?.(safeHash);
         } else {
           window.__APEX_SCROLL_TOP__?.();
         }
         return;
       }
 
-      setPendingHash(hash);
+      setPendingHash(safeHash);
       setCurrentPath(target);
-      if (!hash) {
+      if (!safeHash) {
         window.__APEX_SCROLL_TOP__?.();
       }
     },

@@ -1,0 +1,27 @@
+<svg width="46" height="46" viewBox="0 0 46 46" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g filter="url(#filter0_i_2050_613)">
+<path d="M0 23C0 10.2975 10.2975 0 23 0C35.7025 0 46 10.2975 46 23C46 35.7025 35.7025 46 23 46C10.2975 46 0 35.7025 0 23Z" fill="#d10e2d"/>
+<path d="M23 1.06543C35.1142 1.06543 44.9346 10.8858 44.9346 23C44.9346 35.1142 35.1142 44.9346 23 44.9346C10.8858 44.9346 1.06543 35.1142 1.06543 23C1.06543 10.8858 10.8858 1.06543 23 1.06543Z" stroke="#ffb4c0" stroke-opacity="0.41" stroke-width="2.13043"/>
+<path d="M25 27V19C25 18.0572 25 17.5858 24.7071 17.2929C24.4142 17 23.9428 17 23 17C22.0572 17 21.5858 17 21.2929 17.2929C21 17.5858 21 18.0572 21 19V27C21 27.9428 21 28.4142 21.2929 28.7071C21.5858 29 22.0572 29 23 29C23.9428 29 24.4142 29 24.7071 28.7071C25 28.4142 25 27.9428 25 27Z" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M32 20V18C32 17.0572 32 16.5858 31.7071 16.2929C31.4142 16 30.9428 16 30 16C29.0572 16 28.5858 16 28.2929 16.2929C28 16.5858 28 17.0572 28 18V20C28 20.9428 28 21.4142 28.2929 21.7071C28.5858 22 29.0572 22 30 22C30.9428 22 31.4142 22 31.7071 21.7071C32 21.4142 32 20.9428 32 20Z" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M18 25V23C18 22.0572 18 21.5858 17.7071 21.2929C17.4142 21 16.9428 21 16 21C15.0572 21 14.5858 21 14.2929 21.2929C14 21.5858 14 22.0572 14 23V25C14 25.9428 14 26.4142 14.2929 26.7071C14.5858 27 15.0572 27 16 27C16.9428 27 17.4142 27 17.7071 26.7071C18 26.4142 18 25.9428 18 25Z" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M23 32V29" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M30 24V22" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M23 17V14" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M30 16V14" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M16 29V27" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M16 21V19" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<defs>
+<filter id="filter0_i_2050_613" x="0" y="0" width="46" height="56" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="18.35"/>
+<feGaussianBlur stdDeviation="5"/>
+<feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1"/>
+<feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 0.540095 0 0 0 0 0.61368 0 0 0 0.6 0"/>
+<feBlend mode="normal" in2="shape" result="effect1_innerShadow_2050_613"/>
+</filter>
+</defs>
+</svg>

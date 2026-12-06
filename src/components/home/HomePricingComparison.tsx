@@ -309,7 +309,7 @@ export function HomePricingComparison() {
                         <div className="bb-comp-label">Consistency</div>
                         <div className="bb-comp-cell" data-product="synthetic-demo" data-row="consistency">25% (Funded)</div>
                         <div className="bb-comp-cell" data-product="synthetic-instant" data-row="consistency">25%</div>
-                        <div className="bb-comp-cell" data-product="synthetic-instant-core" data-row="consistency">15% <a className="bb-card__stat-link" href="https://blueberryfunded.com/faq/" target="_blank" rel="noopener" onClick={(e) => { e.stopPropagation(); }}>(Read more)</a></div>
+                        <div className="bb-comp-cell" data-product="synthetic-instant-core" data-row="consistency">15% <a className="bb-card__stat-link" href="https://blueberryfunded.com/faq/" target="_blank" rel="noopener noreferrer" onClick={(e) => { e.stopPropagation(); }}>(Read more)</a></div>
                         <div className="bb-comp-cell active" data-product="synthetic-1-step" data-row="consistency" style={{ background: '#a855f706' } as React.CSSProperties}>25% (Funded)</div>
                         <div className="bb-comp-cell" data-product="synthetic-2-step" data-row="consistency">25% (Funded)</div>
                         <div className="bb-comp-cell" data-product="synthetic-3-step" data-row="consistency">25% (Funded)</div>

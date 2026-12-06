@@ -162,18 +162,18 @@
     if (link.getAttribute("target") === "_blank") return;
 
     // Same document only — "/#pricing" from another page is a real navigation.
-    var url = new URL(link.href, window.location.href);
-    if (url.origin !== window.location.origin || url.pathname !== window.location.pathname) return;
-
-    var hash = decodeURIComponent(url.hash);
-    if (!hash || hash === "#" || hash === "#0") return;
-
-    var target;
+    var url;
     try {
-      target = document.querySelector(hash);
+      url = new URL(link.href, window.location.href);
     } catch (err) {
-      return; // not a valid selector, e.g. href="#!"
+      return;
     }
+    if ((url.protocol !== "http:" && url.protocol !== "https:") || url.origin !== window.location.origin || url.pathname !== window.location.pathname) return;
+
+    var hash = url.hash;
+    if (!hash || !/^#[A-Za-z0-9_-]+$/.test(hash)) return;
+
+    var target = document.getElementById(hash.slice(1));
     if (!target) return;
 
     e.preventDefault();
@@ -212,24 +212,41 @@
     if (typeof jQuery === 'undefined') return;
     var $ = jQuery;
 
+    function isSafeAssetPath(src) {
+      return (
+        typeof src === 'string' &&
+        src.charAt(0) === '/' &&
+        src.charAt(1) !== '/' &&
+        src.indexOf('..') === -1 &&
+        /^\/[A-Za-z0-9_./-]+$/.test(src)
+      );
+    }
+
+    function isSafeCssColor(color) {
+      return (
+        typeof color === 'string' &&
+        /^(?:#[0-9a-fA-F]{3,8}|rgba?\(\s*\d{1,3}(?:\s*,\s*\d{1,3}){2}(?:\s*,\s*(?:0|1|0?\.\d+))?\s*\)|[a-zA-Z]{3,20})$/.test(color.trim())
+      );
+    }
+
     // Background image, color, and mask attributes
     $('[data-bg-src]').each(function () {
       var src = $(this).attr('data-bg-src');
-      if (src) {
-        $(this).css('background-image', 'url(' + src + ')');
+      if (isSafeAssetPath(src)) {
+        $(this).css('background-image', 'url("' + src + '")');
         $(this).addClass('background-image');
       }
     });
     $('[data-bg-color]').each(function () {
       var color = $(this).attr('data-bg-color');
-      if (color) $(this).css('background-color', color);
+      if (isSafeCssColor(color)) $(this).css('background-color', color.trim());
     });
     $('[data-mask-src]').each(function () {
       var mask = $(this).attr('data-mask-src');
-      if (mask) {
+      if (isSafeAssetPath(mask)) {
         $(this).css({
-          'mask-image': 'url(' + mask + ')',
-          '-webkit-mask-image': 'url(' + mask + ')'
+          'mask-image': 'url("' + mask + '")',
+          '-webkit-mask-image': 'url("' + mask + '")'
         }).addClass('bg-mask');
       }
     });
@@ -427,7 +444,9 @@
             // page drops out of the group instead of blanking the section.
             var pairs = [];
             for (var t = 0; t < tabs.length; t++) {
-                var panel = scope.querySelector("." + tabs[t].getAttribute("data-live-tab"));
+                var tabCls = tabs[t].getAttribute("data-live-tab");
+                if (!tabCls || !/^[A-Za-z0-9_-]+$/.test(tabCls)) continue;
+                var panel = scope.querySelector("." + tabCls);
                 if (panel) pairs.push({ tab: tabs[t], panel: panel });
             }
             if (pairs.length < 2) return;
@@ -931,9 +950,10 @@
         if (ctaBuy) {
           ctaBuy.style.display  = '';
             // PRIME30 coupon temporarily disabled, restore by appending '&coupon-apply=PRIME30' to the isPrime branch
-          ctaBuy.href           = isPrime
-            ? '/checkout/?add-to-cart=' + variantId
-            : '/checkout/?add-to-cart=' + variantId;
+          var safeVariant = parseInt(variantId, 10);
+          ctaBuy.href           = Number.isFinite(safeVariant)
+            ? '/checkout/?add-to-cart=' + safeVariant
+            : '#';
           ctaBuy.style.background = '';
           ctaBuy.style.boxShadow  = '';
           ctaBuy.style.border     = '';
@@ -1259,7 +1279,10 @@
                             buyEl.style.background = '';
                             buyEl.style.boxShadow = '';
                             buyEl.style.border = '';
-                            if (available) buyEl.href = CHECKOUT_BASE + p.variants[sizeFor(p)];
+                            if (available) {
+                                var safeSynVariant = parseInt(p.variants[sizeFor(p)], 10);
+                                buyEl.href = Number.isFinite(safeSynVariant) ? CHECKOUT_BASE + safeSynVariant : '#';
+                            }
                         }
                     }
 
@@ -1566,7 +1589,9 @@ try {
                 function onPick(e) {
                     var btn = e.target.closest ? e.target.closest('[data-card]') : null;
                     if (!btn) return;
-                    var card = document.getElementById(btn.getAttribute('data-card'));
+                    var cardId = btn.getAttribute('data-card');
+                    if (!cardId || !/^[A-Za-z0-9_-]+$/.test(cardId)) return;
+                    var card = document.getElementById(cardId);
                     if (!card) return;
 
                     // The card's own onclick selects it through BBFunding / BBSyn,
@@ -2068,12 +2093,23 @@ try {
     }, { rootMargin: '200px 0px' }) : null;
 
     Array.prototype.forEach.call(boxes, function (box) {
+        var lottieAttr = box.getAttribute('data-lottie');
+        if (!lottieAttr || !/^lottie:[A-Za-z0-9_.-]+$/.test(lottieAttr) || !window.__LOTTIE) {
+            return;
+        }
+        var lottieSlug = lottieAttr.slice(7);
+        var lottieKey = Object.keys(window.__LOTTIE).find(function (k) {
+            return k.indexOf(lottieSlug) > -1;
+        });
+        if (!lottieKey || typeof window.__LOTTIE[lottieKey] !== 'string') {
+            return;
+        }
         var anim = lottie.loadAnimation({
             container: box,
             renderer: 'svg',
             loop: box.getAttribute('data-lottie-loop') !== '0',
             autoplay: false,
-            animationData: JSON.parse(window.__LOTTIE[Object.keys(window.__LOTTIE).find(function(k){return k.indexOf(box.getAttribute('data-lottie').slice(7))>-1})])
+            animationData: JSON.parse(window.__LOTTIE[lottieKey])
         });
 
         box.blueberryLottie = anim;
@@ -2180,8 +2216,10 @@ try {
   };
 
   window.__APEX_SCROLL_TO_HASH__ = function (hash) {
-    if (!hash) return;
-    var el = document.querySelector(hash);
+    if (!hash || typeof hash !== 'string') return;
+    var cleanId = hash.replace(/^#/, '');
+    if (!/^[A-Za-z0-9_-]+$/.test(cleanId)) return;
+    var el = document.getElementById(cleanId);
     if (!el) return;
     if (window.lenis && window.lenis.scrollTo) {
       try { window.lenis.scrollTo(el, { offset: -80 }); return; } catch (e) {}

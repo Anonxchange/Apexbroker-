@@ -432,7 +432,7 @@ export function HomePricingSection() {
                         <div className="bb-card__stat"><span className="bb-card__stat-label">Max daily loss</span><span className="bb-card__stat-val">3%</span></div>
                         <div className="bb-card__stat"><span className="bb-card__stat-label">Max total loss</span><span className="bb-card__stat-val">6% trailing (locks at starting balance)</span></div>
                         <div className="bb-card__stat"><span className="bb-card__stat-label">Minimum trading days</span><span className="bb-card__stat-val">5 active days per payout cycle</span></div>
-                        <div className="bb-card__stat"><span className="bb-card__stat-label">Consistency rule</span><span className="bb-card__stat-val">15% <a className="bb-card__stat-link" href="https://blueberryfunded.com/faq/" target="_blank" rel="noopener" onClick={(e) => { e.stopPropagation(); }}>(Read more)</a></span></div>
+                        <div className="bb-card__stat"><span className="bb-card__stat-label">Consistency rule</span><span className="bb-card__stat-val">15% <a className="bb-card__stat-link" href="https://blueberryfunded.com/faq/" target="_blank" rel="noopener noreferrer" onClick={(e) => { e.stopPropagation(); }}>(Read more)</a></span></div>
                         <div className="bb-card__stat"><span className="bb-card__stat-label">Max risk / trade idea</span><span className="bb-card__stat-val">1% of initial balance</span></div>
                         <div className="bb-card__stat"><span className="bb-card__stat-label">Profit split</span><span className="bb-card__stat-val" style={{ color: '#55ccf7' } as React.CSSProperties}>60% / 40%</span></div>
                         <div className="bb-card__cta">

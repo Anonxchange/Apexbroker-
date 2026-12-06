@@ -70,7 +70,7 @@ export function usePageRuntime({ title, bodyClass, containerRef }: PageRuntimeOp
       }
 
       if (rawHref.startsWith('#')) {
-        if (rawHref.length > 1) {
+        if (/^#[A-Za-z0-9_-]+$/.test(rawHref)) {
           e.preventDefault();
           window.__APEX_SCROLL_TO_HASH__?.(rawHref);
         }
@@ -84,6 +84,7 @@ export function usePageRuntime({ title, bodyClass, containerRef }: PageRuntimeOp
         return;
       }
 
+      if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return;
       if (parsed.origin !== window.location.origin) return;
       const cleanPath = parsed.pathname.replace(/\/+$/, '') || '/';
       if (INTERNAL_PATHS.has(cleanPath)) {

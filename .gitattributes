@@ -1,0 +1,6 @@
+public/styles/** linguist-vendored
+public/scripts/** linguist-vendored
+public/images/** linguist-vendored
+public/fonts/** linguist-vendored
+public/data/** linguist-vendored
+scripts/** linguist-vendored
