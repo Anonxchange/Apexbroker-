@@ -590,9 +590,27 @@
   // The badge holds a text span plus an inline SVG, so its label is written to
   // the span and never to the badge itself, otherwise a re-render on a size
   // change would wipe the icon out of the DOM.
-  var ICON_COPY = '<rect x="9" y="9" width="11" height="11" rx="2"></rect>'
-                + '<path d="M5 15V5a2 2 0 0 1 2-2h10"></path>';
-  var ICON_TICK = '<path d="M20 6 9 17l-5-5"></path>';
+  function setSvgIcon(svgEl, kind) {
+    if (!svgEl) return;
+    while (svgEl.firstChild) svgEl.removeChild(svgEl.firstChild);
+    var ns = 'http://www.w3.org/2000/svg';
+    if (kind === 'copy') {
+      var rect = document.createElementNS(ns, 'rect');
+      rect.setAttribute('x', '9');
+      rect.setAttribute('y', '9');
+      rect.setAttribute('width', '11');
+      rect.setAttribute('height', '11');
+      rect.setAttribute('rx', '2');
+      var path = document.createElementNS(ns, 'path');
+      path.setAttribute('d', 'M5 15V5a2 2 0 0 1 2-2h10');
+      svgEl.appendChild(rect);
+      svgEl.appendChild(path);
+    } else {
+      var tick = document.createElementNS(ns, 'path');
+      tick.setAttribute('d', 'M20 6 9 17l-5-5');
+      svgEl.appendChild(tick);
+    }
+  }
   var COPIED_MS = 1600;
 
   function setBadge(badge, label, code) {
@@ -608,7 +626,7 @@
 
     if (textEl) textEl.textContent = label;
     if (iconEl) {
-      iconEl.innerHTML     = ICON_COPY;
+      setSvgIcon(iconEl, 'copy');
       iconEl.style.display = code ? '' : 'none';
     }
 
@@ -664,13 +682,13 @@
       if (!badge.bbRevertTimer && textEl) badge.bbLabel = textEl.textContent;
 
       if (textEl) textEl.textContent = 'Copied';
-      if (iconEl) iconEl.innerHTML   = ICON_TICK;
+      if (iconEl) setSvgIcon(iconEl, 'tick');
 
       if (badge.bbRevertTimer) clearTimeout(badge.bbRevertTimer);
       badge.bbRevertTimer = setTimeout(function () {
         badge.bbRevertTimer = null;
         if (textEl && badge.bbLabel) textEl.textContent = badge.bbLabel;
-        if (iconEl) iconEl.innerHTML = ICON_COPY;
+        if (iconEl) setSvgIcon(iconEl, 'copy');
       }, COPIED_MS);
     });
   }
@@ -1439,24 +1457,16 @@ try {
                     var wrap = document.getElementById('cardsWrap');
                     if (!wrap) return;
 
-                    // Capture phase: stop the click before the card's own onclick
-                    // runs. Links (Get Funded, Read more) and coupon badges still work.
+                    // Capture phase: stop manual pointer clicks on desktop card body
+                    // (React onMouseEnter handles desktop hover-to-select). Allow programmatic
+                    // card.click() (isTrusted === false) from #typePills and links/badges.
                     wrap.addEventListener('click', function(e) {
-                        if (!isDesktop()) return;
+                        if (!e.isTrusted || !isDesktop()) return;
                         var t = e.target;
                         if (!t || !t.closest) return;
                         if (t.closest('a, .bb-card__price-badge')) return;
                         if (cardFrom(t)) e.stopPropagation();
                     }, true);
-
-                    // Hovering a card makes it the selected one, so the previously
-                    // selected card drops back to "Select".
-                    wrap.addEventListener('mouseover', function(e) {
-                        if (!isDesktop()) return;
-                        var card = cardFrom(e.target);
-                        if (!card || card.classList.contains('active') || card.classList.contains('bb-card--disabled')) return;
-                        if (typeof card.onclick === 'function') card.onclick.call(card, e);
-                    });
                 }
 
                 if (document.readyState === 'loading') {
@@ -1512,19 +1522,34 @@ try {
 
                     var grid = activeGrid();
                     var cards = grid ? grid.querySelectorAll('.bb-card') : [];
-                    var html = '';
-                    var count = 0;
-
+                    var items = [];
                     for (var i = 0; i < cards.length; i++) {
                         var card = cards[i];
                         if (!selectable(card)) continue;
-                        count++;
-                        html += '<button type="button" class="bb-size-pill' + (card.classList.contains('active') ? ' active' : '') +
-                            '" data-card="' + card.id + '">' + labelFor(card) + '</button>';
+                        items.push({
+                            id: card.id,
+                            active: card.classList.contains('active'),
+                            label: labelFor(card)
+                        });
                     }
 
-                    if (pills.innerHTML !== html) pills.innerHTML = html;
-                    bar.classList.toggle('is-empty', count === 0);
+                    var signature = items.map(function(it) {
+                        return it.id + ':' + (it.active ? '1' : '0') + ':' + it.label;
+                    }).join('|');
+
+                    if (pills.getAttribute('data-sig') !== signature) {
+                        pills.setAttribute('data-sig', signature);
+                        while (pills.firstChild) pills.removeChild(pills.firstChild);
+                        items.forEach(function(it) {
+                            var btn = document.createElement('button');
+                            btn.type = 'button';
+                            btn.className = 'bb-size-pill' + (it.active ? ' active' : '');
+                            btn.setAttribute('data-card', it.id);
+                            btn.textContent = it.label;
+                            pills.appendChild(btn);
+                        });
+                    }
+                    bar.classList.toggle('is-empty', items.length === 0);
                 }
 
                 function queue() {
